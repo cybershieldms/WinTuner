@@ -1,4 +1,17 @@
-# WinTuner
+# WinTuner (CyberShield national-cloud build)
+
+> **This is a modified fork, maintained by CyberShield Technology Solutions LLC.**
+> It is **not** the official WinTuner. The official project is [svrooij/WinTuner](https://github.com/svrooij/WinTuner) by Stephan van Rooij.
+>
+> - **What's different:** adds Microsoft Graph national-cloud support (`Connect-WtWinTuner -Environment GCCHigh|USGov|DoD|China`), from [ronanflannery/WinTuner `feature/national-cloud-graph-support`](https://github.com/ronanflannery/WinTuner/tree/feature/national-cloud-graph-support). See [CYBERSHIELD-CHANGES.md](CYBERSHIELD-CHANGES.md).
+> - **License:** GPL-3.0, same as upstream ([LICENSE.txt](LICENSE.txt)). Full source for every release is in this repository at the release tag.
+> - **Releases:** built by GitHub Actions from tagged commits and published on the [Releases](../../releases) page with a SHA-256 hash. This build is **not** published to the PowerShell Gallery.
+> - **Support:** report problems with this build here, not upstream.
+> - **Goal:** retire this fork once national-cloud support is merged upstream.
+
+---
+
+## Upstream README
 
 [![Documentation badge](https://img.shields.io/badge/Show_Documentation-darkblue?style=for-the-badge)](https://wintuner.app/)
 [![PowerShell gallery version][badge_powershell]][link_powershell]
