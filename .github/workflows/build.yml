@@ -46,6 +46,10 @@ jobs:
       - name: 🎒 Install Kiota
         run: dotnet tool install --global Microsoft.OpenApi.Kiota
 
+      - name: 💤 Wake proxy API and generate proxy client
+        shell: pwsh
+        run: ./scripts/cs-prepare-proxy-client.ps1
+
       - name: 🎒 Load packages (and generate api client)
         run: dotnet restore
 
@@ -101,6 +105,10 @@ jobs:
 
       - name: 🎒 Install Kiota
         run: dotnet tool install --global Microsoft.OpenApi.Kiota
+
+      - name: 💤 Wake proxy API and generate proxy client
+        shell: pwsh
+        run: ./scripts/cs-prepare-proxy-client.ps1
 
       - name: 🎒 Load packages (and generate api client)
         run: dotnet restore
