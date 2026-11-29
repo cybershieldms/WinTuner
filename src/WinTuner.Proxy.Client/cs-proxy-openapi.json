@@ -1,0 +1,82 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "WinTuner proxy (CyberShield minimal fallback spec)",
+    "description": "Fallback used by scripts/cs-prepare-proxy-client.ps1 only when https://proxy.wintuner.app/api/swagger.json is unreachable. Covers only the operations WinTuner's code calls: usage events and Microsoft Store lookups. Store features are unsupported in the CyberShield build.",
+    "version": "cs-fallback-1"
+  },
+  "servers": [ { "url": "https://proxy.wintuner.app/api" } ],
+  "paths": {
+    "/event": {
+      "post": {
+        "operationId": "PostEvent",
+        "requestBody": {
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/UsageEventRequest" } } }
+        },
+        "responses": { "200": { "description": "OK" }, "202": { "description": "Accepted" } }
+      }
+    },
+    "/store/search": {
+      "get": {
+        "operationId": "StoreSearch",
+        "parameters": [
+          { "name": "searchString", "in": "query", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": { "application/json": { "schema": { "type": "array", "items": { "$ref": "#/components/schemas/StoreSearchResult" } } } }
+          }
+        }
+      }
+    },
+    "/store/package/{packageId}": {
+      "get": {
+        "operationId": "StorePackage",
+        "parameters": [
+          { "name": "packageId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/StorePackage" } } }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "UsageEventRequest": {
+        "type": "object",
+        "properties": {
+          "sessionId": { "type": "string" },
+          "command": { "type": "string" },
+          "packageId": { "type": "string", "nullable": true },
+          "appVersion": { "type": "string", "nullable": true }
+        }
+      },
+      "StoreSearchResult": {
+        "type": "object",
+        "properties": {
+          "packageIdentifier": { "type": "string", "nullable": true },
+          "displayName": { "type": "string", "nullable": true },
+          "publisher": { "type": "string", "nullable": true }
+        }
+      },
+      "StorePackage": {
+        "type": "object",
+        "properties": {
+          "packageIdentifier": { "type": "string", "nullable": true },
+          "displayName": { "type": "string", "nullable": true },
+          "description": { "type": "string", "nullable": true },
+          "publisher": { "type": "string", "nullable": true },
+          "informationUrl": { "type": "string", "nullable": true },
+          "privacyInformationUrl": { "type": "string", "nullable": true },
+          "iconUrl": { "type": "string", "nullable": true },
+          "scope": { "type": "string", "nullable": true }
+        }
+      }
+    }
+  }
+}

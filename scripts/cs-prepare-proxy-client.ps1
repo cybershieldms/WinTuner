@@ -3,7 +3,8 @@
 # OpenAPI document (https://proxy.wintuner.app/api/swagger.json). That service can be asleep
 # when CI starts, which makes `kiota generate` fail and breaks the whole build.
 # Upstream works around this with a separate "wake api" job; this script does it inline:
-# it wakes the service, downloads the spec with retries, and generates the client into
+# it wakes the service, downloads the spec with retries (falling back to a minimal
+# vendored spec, cs-proxy-openapi.json, if the service is down), and generates the client into
 # ./src/WinTuner.Proxy.Client/Generated so the csproj skips its own generation step.
 # Run after `dotnet tool install --global Microsoft.OpenApi.Kiota` and before `dotnet restore`.
 
@@ -19,7 +20,7 @@ if (Test-Path (Join-Path $generated 'WinTunerProxyClient.cs')) {
 }
 
 $ok = $false
-for ($attempt = 1; $attempt -le 8 -and -not $ok; $attempt++) {
+for ($attempt = 1; $attempt -le 3 -and -not $ok; $attempt++) {
     try {
         Write-Host "Attempt $attempt`: waking $baseUrl and downloading OpenAPI spec"
         try { Invoke-WebRequest -Uri $baseUrl -TimeoutSec 60 -UseBasicParsing | Out-Null } catch { Write-Host "  wake request: $($_.Exception.Message)" }
@@ -30,10 +31,18 @@ for ($attempt = 1; $attempt -le 8 -and -not $ok; $attempt++) {
     }
     catch {
         Write-Host "  failed: $($_.Exception.Message)"
-        Start-Sleep -Seconds ([Math]::Min(15 * $attempt, 60))
+        Start-Sleep -Seconds (10 * $attempt)
     }
 }
-if (-not $ok) { throw "Could not download $baseUrl/api/swagger.json after retries" }
+if (-not $ok) {
+    # Upstream proxy is down. Fall back to CyberShield's minimal spec, which covers only the
+    # operations WinTuner calls (usage events, Store lookups). Store features are unsupported
+    # in this build either way; Win32/WinGet functionality does not use the proxy.
+    $specPath = Join-Path $projectDir 'cs-proxy-openapi.json'
+    Write-Host "::warning::Upstream proxy spec unavailable; generating proxy client from fallback spec $specPath"
+} else {
+    Write-Host 'Using live upstream proxy spec.'
+}
 
 kiota generate --ll Warning -l CSharp -c WinTunerProxyClient -n Svrooij.WinTuner.Proxy.Client `
     -d $specPath -o $generated `
